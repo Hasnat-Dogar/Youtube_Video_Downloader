@@ -4,15 +4,16 @@ import re
 import yt_dlp
 import imageio_ffmpeg
 from yt_dlp.utils import DownloadError
+import tempfile
 
-app = Flask(__name__)
-app.secret_key = 'Ayc3grfo87_ybndi'
-# app.debug = True
-
+# app = Flask(__name__)
+# app.secret_key = 'Ayc3grfo87_ybndi'
+# # app.debug = True
 
 # Paths
-save_folder = os.path.expanduser("~/Downloads/Youtube_Videos")
-os.makedirs(save_folder, exist_ok=True)
+# save_folder = os.path.expanduser("~/Downloads/Youtube_Videos")
+temp_dir = tempfile.mkdtemp(dir="/tmp")
+# os.makedirs(save_folder, exist_ok=True)
 ffmpeg_path = imageio_ffmpeg.get_ffmpeg_exe()
 
 # Functions
@@ -46,7 +47,8 @@ while True:
 
     # Python dictionary for yt-dlp
     ydl_opts = {
-        "outtmpl" : os.path.join(save_folder, "%(title)s.%(ext)s"),
+        # "outtmpl" : os.path.join(save_fo lder, "%(title)s.%(ext)s"),
+        "outtmpl": os.path.join(temp_dir, "%(title)s.%(ext)s"),
         "noplaylist" : True,
         "ffmpeg_location" : ffmpeg_path,
         "retries": 5,
@@ -135,3 +137,6 @@ while True:
     if again != "y":
         print("Exiting downloader. Goodbye!")
         break
+
+# if __name__ == "__main__":
+#     app.run(debug=True)
