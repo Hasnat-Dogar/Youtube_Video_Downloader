@@ -10,7 +10,6 @@ app.secret_key = 'Ayc3grfo87_ybndi'
 
 
 # Locate bundled ffmpeg
-FFMPEG_PATH = imageio_ffmpeg.get_ffmpeg_exe()
 YT_PATTERN = r"^(https?://)?(www\.)?(youtube\.com|youtu\.be)/.+$"
 
 @app.route("/", methods=["GET"])
@@ -19,6 +18,7 @@ def index():
 
 @app.route("/download", methods=["POST"])
 def download():
+    FFMPEG_PATH = imageio_ffmpeg.get_ffmpeg_exe()
     data = request.get_json()
     url = data.get("url", "").strip()
     fmt_choice = data.get("format", "mp4")
