@@ -43,6 +43,11 @@ def download():
         "ffmpeg_location": ffmpeg_path,
         "retries": 5,
         "fragment_retries": 5,
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["ios", "tv_embedded"]
+            }
+        },
     }
 
     if fmt_choice == "mp3":
