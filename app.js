@@ -17,7 +17,7 @@ document.getElementById("downloadForm").addEventListener("submit", async functio
     statusBox.style.display = "none";
 
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="loading-spinner"></span> Processing...';
+    submitBtn.innerHTML = '<span class="loading-spinner"></span> Downloading...';
 
     try {
         const response = await fetch("/download", {
@@ -27,26 +27,40 @@ document.getElementById("downloadForm").addEventListener("submit", async functio
         });
 
         if (response.ok) {
-            // Trigger automatic browser download file stream
+            // Extract filename sent by Flask send_file()
+            const disposition = response.headers.get("Content-Disposition");
+            let filename = `download.${format}`;
+            if (disposition && disposition.includes("filename=")) {
+                filename = disposition.split("filename=")[1].replace(/["']/g, "").trim();
+            }
+
             const blob = await response.blob();
             const downloadUrl = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
+            const a = document.createElement("a");
             a.href = downloadUrl;
-            a.download = ""; // browser sets filename from header
+            a.download = filename;
             document.body.appendChild(a);
             a.click();
             a.remove();
+            window.URL.revokeObjectURL(downloadUrl);
 
             statusBox.className = "message success";
-            statusBox.innerText = "Download started successfully!";
+            statusBox.innerText = "Saved to your Downloads folder!";
         } else {
-            const data = await response.json();
+            const text = await response.text();
+            let errorMsg = "Download failed.";
+            try {
+                const data = JSON.parse(text);
+                errorMsg = data.error || errorMsg;
+            } catch {
+                errorMsg = `Server error (${response.status}). Video may be too large for Vercel's timeout.`;
+            }
             statusBox.className = "message error";
-            statusBox.innerText = data.error || "Download failed.";
+            statusBox.innerText = errorMsg;
         }
     } catch (err) {
         statusBox.className = "message error";
-        statusBox.innerText = "Network error: Could not connect to server.";
+        statusBox.innerText = "Network error: " + err.message;
     } finally {
         submitBtn.disabled = false;
         submitBtn.innerText = "Download";
