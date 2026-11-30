@@ -87,8 +87,8 @@ def download():
 
         return send_file(final_path, as_attachment=True)
 
-    except yt_dlp.utils.DownloadError:
-        return jsonify({"success": False, "error": "Download failed: Video may be private, unavailable, or blocked."}), 400
+    except yt_dlp.utils.DownloadError as e:
+        return jsonify({"success": False, "error": f"YouTube error: {str(e)}"}), 400
     except Exception as e:
         return jsonify({"success": False, "error": f"Server error: {str(e)}"}), 500
 
