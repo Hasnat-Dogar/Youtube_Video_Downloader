@@ -33,6 +33,7 @@ def download():
     if not re.match(YT_PATTERN, url):
         return jsonify({"success": False, "error": "Invalid YouTube URL."}), 400
 
+    # Temporary server storage before streaming to user's Downloads folder
     temp_dir = tempfile.mkdtemp(dir="/tmp")
     ffmpeg_path = imageio_ffmpeg.get_ffmpeg_exe()
 
