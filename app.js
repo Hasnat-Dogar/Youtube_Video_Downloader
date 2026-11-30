@@ -13,11 +13,12 @@ document.getElementById("downloadForm").addEventListener("submit", async functio
     const submitBtn = document.getElementById("submitBtn");
     const statusBox = document.getElementById("statusMessage");
 
+    // Reset UI states
     statusBox.className = "message";
     statusBox.style.display = "none";
-
+    submitBtn.className = "btn-downloading";
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="loading-spinner"></span> Downloading...';
+    submitBtn.innerHTML = '<span class="loading-spinner"></span> Fetching & Downloading...';
 
     try {
         const response = await fetch("/download", {
@@ -27,25 +28,42 @@ document.getElementById("downloadForm").addEventListener("submit", async functio
         });
 
         if (response.ok) {
-            // Extract filename sent by Flask send_file()
+            // Extract original title and prefix with "Downloads_"
             const disposition = response.headers.get("Content-Disposition");
-            let filename = `download.${format}`;
+            let rawFilename = `video.${format}`;
             if (disposition && disposition.includes("filename=")) {
-                filename = disposition.split("filename=")[1].replace(/["']/g, "").trim();
+                rawFilename = disposition.split("filename=")[1].replace(/["']/g, "").trim();
             }
+            const finalFilename = `Downloads_${rawFilename}`;
 
             const blob = await response.blob();
             const downloadUrl = window.URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = downloadUrl;
-            a.download = filename;
+            a.download = finalFilename;
             document.body.appendChild(a);
             a.click();
             a.remove();
             window.URL.revokeObjectURL(downloadUrl);
 
+            // Trigger downloaded success animation
+            submitBtn.className = "btn-success";
+            submitBtn.innerHTML = "✓ Downloaded!";
+
+            // Tell user the exact folder and filename
             statusBox.className = "message success";
-            statusBox.innerText = "Saved to your Downloads folder!";
+            statusBox.innerHTML = `
+                <strong>Download Complete!</strong><br>
+                Your file was saved to your device's <strong>Downloads</strong> folder:<br>
+                <span class="folder-badge">Downloads / ${finalFilename}</span>
+            `;
+
+            // Restore button after 3 seconds
+            setTimeout(() => {
+                submitBtn.className = "";
+                submitBtn.innerHTML = "Download";
+                submitBtn.disabled = false;
+            }, 3000);
         } else {
             const text = await response.text();
             let errorMsg = "Download failed.";
@@ -53,16 +71,20 @@ document.getElementById("downloadForm").addEventListener("submit", async functio
                 const data = JSON.parse(text);
                 errorMsg = data.error || errorMsg;
             } catch {
-                errorMsg = `Server error (${response.status}). Video may be too large for Vercel's timeout.`;
+                errorMsg = `Server error (${response.status}). Video may exceed Vercel's timeout limit.`;
             }
             statusBox.className = "message error";
             statusBox.innerText = errorMsg;
+
+            submitBtn.className = "";
+            submitBtn.innerText = "Download";
+            submitBtn.disabled = false;
         }
     } catch (err) {
         statusBox.className = "message error";
         statusBox.innerText = "Network error: " + err.message;
-    } finally {
-        submitBtn.disabled = false;
+        submitBtn.className = "";
         submitBtn.innerText = "Download";
+        submitBtn.disabled = false;
     }
 });
