@@ -1,6 +1,7 @@
 :root {
     --primary: #2563eb;
     --primary-hover: #1d4ed8;
+    --success: #10b981;
     --bg: #f3f4f6;
     --card-bg: #ffffff;
     --text: #1f2937;
@@ -25,19 +26,151 @@ body {
     max-width: 440px;
     padding: 32px;
     border-radius: 16px;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
     box-sizing: border-box;
+    transition: transform 0.3s ease;
 }
 
-h2 { margin-top: 0; text-align: center; color: #111827; }
-label { display: block; margin-top: 16px; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
-input[type="text"], select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); box-sizing: border-box; }
-button { width: 100%; padding: 12px; margin-top: 24px; background-color: var(--primary); color: white; font-weight: 600; border: none; border-radius: 8px; cursor: pointer; }
-button:hover { background-color: var(--primary-hover); }
-button:disabled { background-color: #9ca3af; cursor: not-allowed; }
+h2 {
+    margin-top: 0;
+    text-align: center;
+    color: #111827;
+}
 
-.message { margin-top: 16px; padding: 12px; border-radius: 8px; font-size: 14px; text-align: center; display: none; }
-.error { background-color: #fee2e2; color: #991b1b; border: 1px solid #f87171; display: block; }
-.success { background-color: #d1fae5; color: #065f46; border: 1px solid #34d399; display: block; }
-.loading-spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%; border-top-color: transparent; animation: spin 0.8s linear infinite; vertical-align: middle; margin-right: 8px; }
-@keyframes spin { to { transform: rotate(360deg); } }
+label {
+    display: block;
+    margin-top: 16px;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+input[type="text"], select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    box-sizing: border-box;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input[type="text"]:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* Button + Click Animation */
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 24px;
+    background-color: var(--primary);
+    color: white;
+    font-weight: 600;
+    font-size: 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: background-color 0.2s ease, transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+button.btn-downloading {
+    background-color: #1e40af;
+    animation: pulseGlow 1.5s infinite;
+    cursor: wait;
+}
+
+button.btn-success {
+    background-color: var(--success);
+    animation: popSuccess 0.4s ease forwards;
+}
+
+/* Status & Storage Location Card */
+.message {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    display: none;
+    animation: slideUpFade 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #f87171;
+    display: block;
+}
+
+.success {
+    background-color: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #6ee7b7;
+    display: block;
+}
+
+.folder-badge {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 8px;
+    background-color: #d1fae5;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: #047857;
+    word-break: break-all;
+}
+
+/* Keyframe Animations */
+.loading-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 0.75s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }
+}
+
+@keyframes popSuccess {
+    0% { transform: scale(0.95); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+}
+
+@keyframes slideUpFade {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
