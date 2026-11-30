@@ -2,7 +2,6 @@ from flask import Flask, render_template, request, jsonify, send_file, after_thi
 import os
 import re
 import tempfile
-import traceback
 import yt_dlp
 import imageio_ffmpeg
 
@@ -10,8 +9,9 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(
     __name__,
-    template_folder=os.path.join(BASE_DIR, "templates"),
-    static_folder=os.path.join(BASE_DIR, "static"),
+    template_folder=BASE_DIR,
+    static_folder=BASE_DIR,
+    static_url_path=""
 )
 app.secret_key = "Ayc3grfo87_ybndi"
 
@@ -20,14 +20,7 @@ YT_PATTERN = r"^(https?://)?(www\.)?(youtube\.com|youtu\.be)/.+$"
 
 @app.route("/", methods=["GET"])
 def index():
-    try:
-        return render_template("index.html")
-    except Exception as e:
-        files = os.listdir(BASE_DIR)
-        return (
-            f"<pre>Error loading template: {e}\nFiles in BASE_DIR: {files}\n\n{traceback.format_exc()}</pre>",
-            500,
-        )
+    return render_template("index.html")
 
 
 @app.route("/download", methods=["POST"])
@@ -40,7 +33,6 @@ def download():
     if not re.match(YT_PATTERN, url):
         return jsonify({"success": False, "error": "Invalid YouTube URL."}), 400
 
-    # Vercel serverless requires writing temporary files to /tmp
     temp_dir = tempfile.mkdtemp(dir="/tmp")
     ffmpeg_path = imageio_ffmpeg.get_ffmpeg_exe()
 
@@ -52,7 +44,6 @@ def download():
         "fragment_retries": 5,
     }
 
-    # Format & Resolution Setup
     if fmt_choice == "mp3":
         ydl_opts["format"] = "bestaudio/best"
         ydl_opts["postprocessors"] = [
@@ -83,7 +74,6 @@ def download():
         if not os.path.exists(final_path):
             return jsonify({"success": False, "error": "Could not process the requested file."}), 500
 
-        # Clean up temporary files after sending the file to the user
         @after_this_request
         def cleanup(response):
             try:
@@ -102,5 +92,5 @@ def download():
         return jsonify({"success": False, "error": f"Server error: {str(e)}"}), 500
 
 
-# if __name__ == "__main__":
-#     app.run(debug=True, port=5000)
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)
