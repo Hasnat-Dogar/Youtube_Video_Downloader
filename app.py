@@ -6,7 +6,6 @@ import imageio_ffmpeg
 from flask import Flask, render_template, request, jsonify, send_file, after_this_request
 
 app = Flask(__name__)
-app.debug = True
 app.secret_key = 'Ayc3grfo87_ybndi'
 
 
