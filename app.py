@@ -6,9 +6,9 @@ import imageio_ffmpeg
 from yt_dlp.utils import DownloadError
 import tempfile
 
-# app = Flask(__name__)
-# app.secret_key = 'Ayc3grfo87_ybndi'
-# # app.debug = True
+app = Flask(__name__)
+app.secret_key = 'Ayc3grfo87_ybndi'
+# app.debug = True
 
 # Paths
 # save_folder = os.path.expanduser("~/Downloads/Youtube_Videos")
